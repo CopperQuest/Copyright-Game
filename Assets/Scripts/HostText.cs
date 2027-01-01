@@ -1,26 +1,67 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class HostText : MonoBehaviour
 {
-    public TMP_Text textBox;
-    public float delay = 3f;
+    [System.Serializable]
+    public class Line
+    {
+        [TextArea] public string text;
+        public string[] answers;   // leave empty for normal lines
+        public int correctAnswer;  // 0 = first button, 1 = second...
+    }
 
-    [TextArea]
-    public string[] lines;
+    public TMP_Text textBox;
+    public Button[] buttons;
+    public float delay = 3f;
+    public Line[] lines;
+
+    int chosen;
 
     void Start()
     {
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            int index = i;
+            buttons[i].onClick.AddListener(() => chosen = index);
+        }
         StartCoroutine(ShowLines());
     }
 
     IEnumerator ShowLines()
     {
-        foreach (string line in lines)
+        HideButtons();
+
+        foreach (Line line in lines)
         {
-            textBox.text = line;
+            textBox.text = line.text;
+
+            if (line.answers.Length == 0)
+            {
+                yield return new WaitForSeconds(delay);
+                continue;
+            }
+
+            chosen = -1;
+            for (int i = 0; i < buttons.Length && i < line.answers.Length; i++)
+            {
+                buttons[i].GetComponentInChildren<TMP_Text>().text = line.answers[i];
+                buttons[i].gameObject.SetActive(true);
+            }
+
+            yield return new WaitUntil(() => chosen >= 0);
+            HideButtons();
+
+            textBox.text = chosen == line.correctAnswer ? "Correct!" : "Not quite!";
             yield return new WaitForSeconds(delay);
         }
+    }
+
+    void HideButtons()
+    {
+        foreach (Button button in buttons)
+            button.gameObject.SetActive(false);
     }
 }
