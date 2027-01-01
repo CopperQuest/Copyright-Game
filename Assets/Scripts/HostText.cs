@@ -19,6 +19,8 @@ public class HostText : MonoBehaviour
     public Line[] lines;
 
     int chosen;
+    int score;
+    int totalQuestions;
 
     void Start()
     {
@@ -54,9 +56,23 @@ public class HostText : MonoBehaviour
             yield return new WaitUntil(() => chosen >= 0);
             HideButtons();
 
-            textBox.text = chosen == line.correctAnswer ? "Correct!" : "Not quite!";
+            totalQuestions++;
+
+            if (chosen == line.correctAnswer)
+            {
+                score++;
+                textBox.text = "Correct!";
+            }
+            else
+            {
+                textBox.text = "Not quite!";
+            }
+
             yield return new WaitForSeconds(delay);
         }
+
+        textBox.text = "You got " + score + " out of " + totalQuestions + " right!";
+
     }
 
     void HideButtons()
